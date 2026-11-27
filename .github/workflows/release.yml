@@ -68,8 +68,12 @@ jobs:
             echo "::error::tag ${GITHUB_REF_NAME} does not match ${TAG}; bump gradle/libs.versions.toml or use the right tag"
             exit 1
           fi
+          KERNEL_RELEASE=$(jq -r .release engine/source-lock.json)
+          KERNEL_COMMIT=$(jq -r .commit engine/source-lock.json)
           echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
           echo "version_code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
+          echo "kernel_release=${KERNEL_RELEASE}" >> "$GITHUB_OUTPUT"
+          echo "kernel_commit=${KERNEL_COMMIT}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "Releasing ${TAG} (versionCode ${VERSION_CODE})"
 
@@ -158,18 +162,23 @@ jobs:
         if: ${{ inputs.dry_run != true }}
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+          KERNEL_RELEASE: ${{ steps.meta.outputs.kernel_release }}
+          KERNEL_COMMIT: ${{ steps.meta.outputs.kernel_commit }}
         run: |
           set -euo pipefail
           TAG="${{ steps.meta.outputs.tag }}"
+          NOTES="YU-RIS host APK ${VERSION_NAME} (versionCode ${VERSION_CODE}), commit ${GITHUB_SHA}. Kernel yuris-kernel ${KERNEL_RELEASE} (${KERNEL_COMMIT})."
           if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
             gh release create "$TAG" dist/Tyranor-Next-YU-RIS.apk \
-              --title "YU-RIS host ${{ steps.meta.outputs.version_name }}" \
-              --generate-notes \
+              --title "Tyranor Next YU-RIS ${VERSION_NAME}" \
+              --notes "$NOTES" \
               --latest
           else
             gh release create "$TAG" dist/Tyranor-Next-YU-RIS.apk \
               --target "${GITHUB_SHA}" \
-              --title "YU-RIS host ${{ steps.meta.outputs.version_name }}" \
-              --generate-notes \
+              --title "Tyranor Next YU-RIS ${VERSION_NAME}" \
+              --notes "$NOTES" \
               --latest
           fi
