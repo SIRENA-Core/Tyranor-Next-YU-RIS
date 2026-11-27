@@ -1412,7 +1412,7 @@ public final class MainActivity extends Activity
             }
             versionBadgeView.setText(hostVersion.isEmpty()
                     ? "YU-RIS " + version
-                    : "YU-RIS " + hostVersion + " · kernel " + version);
+                    : "YU-RIS " + hostVersion + " · engine " + version);
             versionBadgeView.setTextColor(color);
             versionBadgeView.setVisibility(showVersionBadge ? View.VISIBLE : View.GONE);
         });

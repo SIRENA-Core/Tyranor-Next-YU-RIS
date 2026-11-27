@@ -68,6 +68,19 @@ public final class NativeHost {
     /** 启动阶段进度 JSON：`{"active":bool,"detail":"…"}`；纯展示，解析失败不影响启动。 */
     public static native String nativeBootProgress();
 
+    /**
+     * 导出文本/角色表（纯文件 IO，可在任意后台线程调用，不启动引擎）。
+     *
+     * @param dataRoot  游戏数据目录
+     * @param outDir    输出目录（不存在时创建）
+     * @param format    `translate-json` 只出 translate.json
+     * @param textCodec `auto` / `cp932` / `gbk` / `big5`
+     * @param scriptKey 显式 YSTB 密钥（8 位十六进制）；空 = 自动探测
+     * @return `OK: ...` 或 `ERR: ...`
+     */
+    public static native String nativeExportText(
+            String dataRoot, String outDir, String format, String textCodec, String scriptKey);
+
     /** 回答一条 DIALOG；按钮为 1 基序号，返回 {@code OK} 或 {@code ERR: ...}。 */
     public static native String nativeAnswerDialog(long id, int button, String text);
 }

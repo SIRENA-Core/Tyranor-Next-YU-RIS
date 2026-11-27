@@ -11,6 +11,7 @@ import android.os.Environment
 import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
+import org.yuris.kernel.NativeHost
 import java.io.File
 
 /**
@@ -23,12 +24,23 @@ import java.io.File
 class YurisLaunchActivity : Activity() {
     private var gameDir: String? = null
     private var settingsJson: String? = null
+    private var exportMode = false
     private var askedStorage = false
     private var leftForSettingsPage = false
     private var dispatched = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (intent?.action == YurisHostContract.ACTION_EXPORT_TRANSLATION) {
+            exportMode = true
+            if (!acceptIntent(intent)) return
+            if (hasStorageAccess()) {
+                exportTranslation()
+            } else {
+                requestStorage()
+            }
+            return
+        }
         if (!acceptIntent(intent)) return
         if (hasStorageAccess()) {
             launchGame()
@@ -51,7 +63,7 @@ class YurisLaunchActivity : Activity() {
         if (dispatched || !leftForSettingsPage) return
         leftForSettingsPage = false
         if (hasStorageAccess()) {
-            launchGame()
+            if (exportMode) exportTranslation() else launchGame()
         } else {
             fail(getString(R.string.launch_storage_required))
         }
@@ -65,7 +77,7 @@ class YurisLaunchActivity : Activity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode != REQUEST_STORAGE || dispatched) return
         if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-            launchGame()
+            if (exportMode) exportTranslation() else launchGame()
         } else {
             fail(getString(R.string.launch_storage_required))
         }
@@ -179,9 +191,57 @@ class YurisLaunchActivity : Activity() {
         finish()
     }
 
+    /** 无界面导出 translate.json：纯文件 IO，放后台线程；结果通过 setResult 回传。 */
+    private fun exportTranslation() {
+        val folder = gameDir ?: run {
+            fail(getString(R.string.launch_missing_game_dir))
+            return
+        }
+        val dir = File(folder)
+        if (!dir.isDirectory) {
+            fail(getString(R.string.launch_missing_game_dir_on_disk, folder))
+            return
+        }
+        val outDir = File(dir, "tyranor/export").apply { mkdirs() }
+        dispatched = true
+        Thread({
+            val reply = try {
+                NativeHost.nativeExportText(
+                    dir.absolutePath,
+                    outDir.absolutePath,
+                    "translate-json",
+                    "auto",
+                    "",
+                )
+            } catch (error: Throwable) {
+                "ERR: ${error.message ?: error.javaClass.simpleName}"
+            }
+            runOnUiThread {
+                val result = Intent()
+                if (reply.startsWith("OK:")) {
+                    result.putExtra(
+                        YurisHostContract.EXTRA_EXPORT_PATH,
+                        File(outDir, "translate.json").absolutePath,
+                    )
+                    setResult(RESULT_OK, result)
+                } else {
+                    result.putExtra(YurisHostContract.EXTRA_EXPORT_ERROR, reply)
+                    setResult(RESULT_CANCELED, result)
+                }
+                finish()
+            }
+        }, "yu-translate-export").start()
+    }
+
     private fun fail(message: String) {
         Log.e(TAG, message)
         dispatched = true
+        if (exportMode) {
+            setResult(
+                RESULT_CANCELED,
+                Intent().putExtra(YurisHostContract.EXTRA_EXPORT_ERROR, message),
+            )
+        }
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
         finish()
     }

@@ -15,6 +15,16 @@ Tyranor-Next 扫描到 YU-RIS 目录（EngineType.YURIS）
   → 游戏结束或用户退出 → 宿主 finish() → 回到 Tyranor
 ```
 
+翻译导出走同一入口的第二个动作（不启动游戏）：
+
+```text
+Tyranor-Next 选择保存位置
+  → 显式组件启动 ACTION_EXPORT_TRANSLATION + GAME_DIR
+  → 宿主在后台调用 nativeExportText(gameDir, <game>/tyranor/export, "translate-json", "auto", "")
+  → setResult(RESULT_OK, EXTRA_EXPORT_PATH) / RESULT_CANCELED + EXTRA_EXPORT_ERROR
+  → 主 App 把 translate.json 复制到用户选择的 SAF 位置
+```
+
 宿主不注册 `MAIN` / `LAUNCHER`，正常退出后任务栈里没有宿主入口页。
 
 ## 2. Intent 契约
@@ -23,11 +33,13 @@ Tyranor-Next 扫描到 YU-RIS 目录（EngineType.YURIS）
 | --- | --- |
 | `applicationId` | `com.tyranor.next.yuris` |
 | 入口 Activity | `com.tyranor.next.yuris.YurisLaunchActivity`（`exported=true`） |
-| Action | `com.tyranor.next.yuris.action.RUN` |
+| Action | `com.tyranor.next.yuris.action.RUN`（启动游戏）/ `...action.EXPORT_TRANSLATION`（导出翻译） |
 | `com.tyranor.next.yuris.extra.GAME_DIR` | String，游戏根绝对路径，必填 |
 | `com.tyranor.next.yuris.extra.TITLE` | String，显示名，可选 |
 | `com.tyranor.next.yuris.extra.GAME_KEY` | String，每游戏稳定键，可选 |
 | `com.tyranor.next.yuris.extra.SETTINGS` | String，扁平 JSON，可选 |
+| `com.tyranor.next.yuris.extra.EXPORT_PATH` | String，导出成功时回传的 `translate.json` 绝对路径 |
+| `com.tyranor.next.yuris.extra.EXPORT_ERROR` | String，导出失败时回传的错误摘要 |
 
 校验规则：
 
@@ -49,7 +61,7 @@ Tyranor-Next 扫描到 YU-RIS 目录（EngineType.YURIS）
 | `save_codec` | `auto` / `zlib` / `snappy` | `auto` | 内核 `save_codec`；`auto` 时不下发该键 |
 | `patch` | `auto` / `original` / `gbk` / `big5` / `cp949` / `cp1252` / `tunnel` / `utf8` | `auto` | 内核 `patch` |
 | `font_file` | String，已复制到 `<GAME_DIR>/fonts/tyranor/` 的字体绝对路径 | 空 | 内核 `font_file`；空 = 不指定 |
-| `translate` | String，`translate.json` 的绝对路径（复制到 `<GAME_DIR>/tyranor/`） | 空 | 内核 `translate`；空 = 关闭 |
+| `translate` | String，`translate.json` 的绝对路径（复制到 `<GAME_DIR>/tyranor/`） | 空 | 内核 `translate`；空 = 关闭；由主 App 的单游戏设置维护 |
 | `show_fps` | bool | `true` | 宿主浮层 |
 | `show_version` | bool | `true` | 宿主浮层 |
 | `bilinear_scale` | bool | `true` | 内核 `bilinear_scale` |
@@ -72,7 +84,7 @@ Tyranor-Next 扫描到 YU-RIS 目录（EngineType.YURIS）
 
 | 项 | 值 |
 | --- | --- |
-| 宿主 `versionCode` | 2（`YurisHostContract.VERSION_CODE`，对应 yuris-kernel v0.5.3） |
+| 宿主 `versionCode` | 3（`YurisHostContract.VERSION_CODE`，新增无界面导出翻译入口） |
 | 最低接受版本 | 主 App 的 `minimumVersionCode` 取 2 |
 | 发布标签 | `yuris-host-<version>` |
 | 资产名 | `Tyranor-Next-YU-RIS.apk`（固定地址） |
@@ -93,7 +105,8 @@ Tyranor-Next 已接入原生宿主模块；本节记录接线点，便于后续�
 | 启动 | `EngineLauncher` 在 Winlator 分流前跳过“已有外置模块”的引擎；YURIS 走外置模块，CatSystem2 / PC 仍走 Winlator |
 | 全局设置 | `EngineSettingsKind.YURIS` → `ui/settings/YurisSettingsScreen.kt` |
 | 设置模型 | `EngineSettingsStore.Yuris`（18 项，`yuris_*` 键） |
-| 单游戏覆盖 | `PerGameSettingsStore.F_YURIS_*` + `EffectiveEngineSettings.mergeYuris` |
+| 单游戏覆盖 | `PerGameSettingsStore.F_YURIS_*` + `EffectiveEngineSettings.mergeYuris`；翻译的开关与文件只在单游戏覆盖中维护 |
+| 翻译导出 | `ui/settings/PerGameSettingsScreen.kt` → `YurisTranslationFiles.exportIntent` → 宿主 `ACTION_EXPORT_TRANSLATION` |
 | 存档 | `<root>/save`（`GameSaveManager` 既有逻辑不变） |
 
 维护约定：

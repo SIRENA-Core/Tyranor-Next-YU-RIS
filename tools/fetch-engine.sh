@@ -3,7 +3,7 @@
 #
 # 用法：
 #   tools/fetch-engine.sh ../yuris-kernel          # 本地内核检出（默认）
-#   tools/fetch-engine.sh --release v0.5.3         # 从内核 Release 下载
+#   tools/fetch-engine.sh --release v0.5.4         # 从内核 Release 下载
 #   tools/fetch-engine.sh --release latest         # 最新 Release
 #
 # 产物落到 app/src/main/jniLibs/<abi>/{libyu_host_android.so,libc++_shared.so}；
@@ -69,7 +69,7 @@ fetch_local() {
 fetch_release() {
     local tag="${1:-}"
     [[ -n "$tag" ]] || {
-        echo "错误：--release 需要标签，例如 --release v0.5.3" >&2
+        echo "错误：--release 需要标签，例如 --release v0.5.4" >&2
         exit 2
     }
     if [[ "$tag" != "latest" && "$tag" != v* ]]; then

@@ -11,9 +11,15 @@ object YurisHostContract {
     const val PACKAGE = "com.tyranor.next.yuris"
 
     /** 宿主 versionCode；Tyranor-Next 的 `minimumVersionCode` 取这个值。 */
-    const val VERSION_CODE = 2
+    const val VERSION_CODE = 3
 
     const val ACTION_RUN = "com.tyranor.next.yuris.action.RUN"
+
+    /** 无界面导出翻译模板；结果通过 [EXTRA_EXPORT_PATH] / [EXTRA_EXPORT_ERROR] 回传。 */
+    const val ACTION_EXPORT_TRANSLATION = "com.tyranor.next.yuris.action.EXPORT_TRANSLATION"
+
+    /** 宿主入口 Activity 的完整类名；主 App 用显式组件启动导出动作。 */
+    const val LAUNCH_ACTIVITY = "com.tyranor.next.yuris.YurisLaunchActivity"
 
     /** 游戏根目录绝对路径（必填）。 */
     const val EXTRA_GAME_DIR = "com.tyranor.next.yuris.extra.GAME_DIR"
@@ -29,4 +35,10 @@ object YurisHostContract {
 
     /** 扁平 JSON 运行配置（可选），字段见 `docs/integration-contract.md` §3。 */
     const val EXTRA_SETTINGS = "com.tyranor.next.yuris.extra.SETTINGS"
+
+    /** 导出成功时回传的 `translate.json` 绝对路径。 */
+    const val EXTRA_EXPORT_PATH = "com.tyranor.next.yuris.extra.EXPORT_PATH"
+
+    /** 导出失败时回传的错误摘要。 */
+    const val EXTRA_EXPORT_ERROR = "com.tyranor.next.yuris.extra.EXPORT_ERROR"
 }

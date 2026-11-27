@@ -46,7 +46,7 @@ Tyranor-Next 的 **YU-RIS（ユリス）** 外置宿主 APK。独立安装，由
 - 商业 5xx `.ypf`（Meta22 布局、明文 zlib、xxh32 载荷校验）；
 - 挂载 `pac/*.ypf` 与 `update1..9.ypf` 增量层，伪装成 `.ypf` 的 MPEG-PS 按魔数跳过；
 - 表 / 脚本 `ysbin/ysc.ybn`、`ysl.ybn`、`ysv.ybn`、`yst_list.ybn`、`yse.ybn`、`yst.ybn`、`yscfg.ybn`；
-- 文本编码路线（v0.5.3 起）：原版 CP932 / GBK / Big5 / CP949 / CP1252 / UTF-8 / SJIS 隧道；
+- 文本编码路线（v0.5.3 起）：日文 CP932 / GBK / Big5 / CP949 / CP1252 / UTF-8 / SJIS 隧道；
 - 散盘 `data/` 布局与根级 `ysbin/`、`cg/` 等工程形态。
 
 细节与未实现项见 [`docs/engine-scope.md`](docs/engine-scope.md)。
@@ -73,7 +73,7 @@ Tyranor-Next-YU-RIS/
 ```bash
 # 1. 取引擎 so（二选一）
 tools/fetch-engine.sh ../yuris-kernel          # 本地内核检出
-tools/fetch-engine.sh --release v0.5.3         # 从内核 Release 下载
+tools/fetch-engine.sh --release v0.5.4         # 从内核 Release 下载
 
 # 2. 编译
 ./gradlew :app:assembleDebug
@@ -102,8 +102,9 @@ adb shell am start -n com.tyranor.next.yuris/.YurisLaunchActivity \
 - 挂起 / 恢复、销毁请求与后台线程回收；
 - 宿主 APK 图标（自适应图标：引擎图铺满背景、前景居中，含 monochrome 主题图标与全密度回退）；
 - 游戏页直接复用 yuris-kernel 第三方模块（触屏、鼠标模式切换、HUD、DIALOG、启动进度）；
+- 无界面 `translate.json` 导出入口，供主 App 的单游戏翻译使用；
 - 主 App 侧 `YurisExternalEngineModule` 注册与引擎页入口；
-- YU-RIS 全局设置页（18 项）与单游戏逐项覆盖。
+- YU-RIS 全局设置页（16 项）与单游戏逐项覆盖；翻译按单游戏管理（导出 / 导入 / 开启）。
 
 待办：
 

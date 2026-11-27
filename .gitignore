@@ -11,6 +11,9 @@ captures/
 # 引擎 .so 由 yuris-kernel 构建或发布产物提供，不随宿主仓库提交
 app/src/main/jniLibs/**/*.so
 
+# 本地模拟 / 发布产物
+dist/
+
 # 系统 / 工具
 .DS_Store
 Thumbs.db
