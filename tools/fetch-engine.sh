@@ -14,6 +14,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOCK="$ROOT/engine/source-lock.json"
 TARGET="$ROOT/app/src/main/jniLibs"
+TMP_DIR=""
 REPO="NotFaceGUI/yuris-kernel"
 ABIS=("arm64-v8a" "x86_64")
 
@@ -75,9 +76,8 @@ fetch_release() {
         tag="v$tag"
     fi
 
-    local tmp
-    tmp="$(mktemp -d)"
-    trap 'rm -rf "$tmp"' EXIT
+    TMP_DIR="$(mktemp -d)"
+    trap 'rm -rf "$TMP_DIR"' EXIT
 
     if ! command -v gh >/dev/null 2>&1; then
         echo "错误：需要 GitHub CLI（gh）下载 Release 资产。" >&2
@@ -86,10 +86,10 @@ fetch_release() {
 
     local pattern="*-android-so.zip"
     echo "下载 $REPO $tag 的 $pattern ..."
-    gh release download "$tag" -R "$REPO" -p "$pattern" -D "$tmp"
+    gh release download "$tag" -R "$REPO" -p "$pattern" -D "$TMP_DIR"
 
     local zip
-    zip="$(find "$tmp" -maxdepth 1 -name '*-android-so.zip' -print -quit)"
+    zip="$(find "$TMP_DIR" -maxdepth 1 -name '*-android-so.zip' -print -quit)"
     [[ -n "$zip" ]] || {
         echo "错误：Release 里没有 android-so.zip。" >&2
         exit 3
@@ -123,7 +123,7 @@ PY
     fi
     echo "  $(basename "$zip")  sha256=$actual"
 
-    local unpack="$tmp/unpacked"
+    local unpack="$TMP_DIR/unpacked"
     mkdir -p "$unpack"
     unzip -q "$zip" -d "$unpack"
     for abi in "${ABIS[@]}"; do
