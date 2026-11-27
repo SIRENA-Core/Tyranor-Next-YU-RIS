@@ -19,6 +19,11 @@ on:
     tags:
       - "yuris-host-*"
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build, sign and verify without creating a release"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -69,6 +74,7 @@ jobs:
           echo "Releasing ${TAG} (versionCode ${VERSION_CODE})"
 
       - name: Refuse to overwrite an existing release
+        if: ${{ inputs.dry_run != true }}
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
         run: |
@@ -140,7 +146,16 @@ jobs:
           cp "$APK" dist/Tyranor-Next-YU-RIS.apk
           sha256sum dist/Tyranor-Next-YU-RIS.apk
 
+      - name: Upload dry-run APK
+        if: ${{ inputs.dry_run == true }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tyranor-Next-YU-RIS-dry-run
+          path: dist/Tyranor-Next-YU-RIS.apk
+          if-no-files-found: error
+
       - name: Publish the release
+        if: ${{ inputs.dry_run != true }}
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
         run: |
