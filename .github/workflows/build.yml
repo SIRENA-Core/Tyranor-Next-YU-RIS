@@ -17,7 +17,12 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK components
+        run: |
+          set -euo pipefail
+          SDKMANAGER=$(command -v sdkmanager || ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -n1)
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" >/dev/null
 
       # CI 产物要能直接安装运行：按 source-lock.json 取固定版本的引擎 so。
       - name: Fetch pinned engine library

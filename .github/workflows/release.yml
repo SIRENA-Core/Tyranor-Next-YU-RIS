@@ -40,7 +40,12 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK components
+        run: |
+          set -euo pipefail
+          SDKMANAGER=$(command -v sdkmanager || ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -n1)
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" >/dev/null
 
       - name: Read version and compute tag
         id: meta
@@ -106,11 +111,6 @@ jobs:
             echo "YURIS_KEY_ALIAS=${YURIS_KEY_ALIAS}"
             echo "YURIS_KEY_PASSWORD=${YURIS_KEY_PASSWORD}"
           } >> "$GITHUB_ENV"
-
-      - name: Install SDK components
-        run: |
-          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
-          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" >/dev/null
 
       - name: Build and test
         run: |
