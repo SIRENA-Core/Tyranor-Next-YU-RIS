@@ -10,6 +10,7 @@ name: Release YU-RIS host APK
 #
 # 需要的仓库 secrets：
 #   YURIS_KEYSTORE_BASE64 / YURIS_KEYSTORE_PASSWORD / YURIS_KEY_ALIAS / YURIS_KEY_PASSWORD
+#   RELEASE_TOKEN（可选）：组织禁用 GITHUB_TOKEN 写权限时，用细粒度 PAT（Contents: Read and write）创建 Release。
 #
 # 发布后记得同步主 App 的 YurisHostContract.VERSION_CODE（minimumVersionCode）。
 
@@ -69,7 +70,7 @@ jobs:
 
       - name: Refuse to overwrite an existing release
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
         run: |
           if gh release view "${{ steps.meta.outputs.tag }}" >/dev/null 2>&1; then
             echo "::error::Release ${{ steps.meta.outputs.tag }} already exists; bump versionName/versionCode instead of replacing a published APK."
@@ -141,7 +142,7 @@ jobs:
 
       - name: Publish the release
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
         run: |
           set -euo pipefail
           TAG="${{ steps.meta.outputs.tag }}"
