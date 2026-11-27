@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tyranor Next YU-RIS</string>
+    <string name="launch_missing_game_dir">Tyranor did not provide a game directory.</string>
+    <string name="launch_relative_game_dir">The game directory must be an absolute path.</string>
+    <string name="launch_missing_game_dir_on_disk">The game directory does not exist: %1$s</string>
+    <string name="launch_storage_required">All-files access is required to read the game directory.</string>
+    <string name="boot_starting">Starting YU-RIS…</string>
+    <string name="fatal_message">YU-RIS stopped: %1$s</string>
+    <string name="engine_library_missing">Engine library is missing. Reinstall the host with its libyu_host_android.so.</string>
+    <string name="dialog_ok">OK</string>
+    <string name="dialog_cancel">Cancel</string>
+    <string name="dialog_yes">Yes</string>
+    <string name="dialog_no">No</string>
+    <string name="dialog_abort">Abort</string>
+    <string name="dialog_retry">Retry</string>
+    <string name="dialog_ignore">Ignore</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tyranor Next YU-RIS</string>
+    <string name="launch_missing_game_dir">Tyranor 未提供游戏目录。</string>
+    <string name="launch_relative_game_dir">游戏目录必须是绝对路径。</string>
+    <string name="launch_missing_game_dir_on_disk">游戏目录不存在：%1$s</string>
+    <string name="launch_storage_required">需要「所有文件访问」权限才能读取游戏目录。</string>
+    <string name="boot_starting">正在启动 YU-RIS…</string>
+    <string name="fatal_message">YU-RIS 已停止：%1$s</string>
+    <string name="engine_library_missing">缺少引擎运行库（libyu_host_android.so），请重新安装带运行库的宿主。</string>
+    <string name="dialog_ok">确定</string>
+    <string name="dialog_cancel">取消</string>
+    <string name="dialog_yes">是</string>
+    <string name="dialog_no">否</string>
+    <string name="dialog_abort">中止</string>
+    <string name="dialog_retry">重试</string>
+    <string name="dialog_ignore">忽略</string>
+</resources>

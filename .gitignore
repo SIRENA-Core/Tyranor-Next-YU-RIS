@@ -1,0 +1,20 @@
+# Gradle / IDE
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# 引擎 .so 由 yuris-kernel 构建或发布产物提供，不随宿主仓库提交
+app/src/main/jniLibs/**/*.so
+
+# 系统 / 工具
+.DS_Store
+Thumbs.db
+*.log
+
+# Kotlin 构建缓存
+.kotlin/

@@ -1,0 +1,159 @@
+name: Release YU-RIS host APK
+
+# 触发方式：推送 yuris-host-* 标签，或手动运行。
+# 流程：
+#   1. 版本从 gradle/libs.versions.toml 读取，标签必须等于 yuris-host-<versionName>；
+#   2. 按 engine/source-lock.json 下载并校验 yuris-kernel 的 android-so.zip；
+#   3. 用正式签名打包 release APK；
+#   4. 校验包名、无桌面入口、两 ABI 的 libyu_host_android.so、非 debug 签名；
+#   5. 以固定资产名 Tyranor-Next-YU-RIS.apk 发布 latest Release。
+#
+# 需要的仓库 secrets：
+#   YURIS_KEYSTORE_BASE64 / YURIS_KEYSTORE_PASSWORD / YURIS_KEY_ALIAS / YURIS_KEY_PASSWORD
+#
+# 发布后记得同步主 App 的 YurisHostContract.VERSION_CODE（minimumVersionCode）。
+
+on:
+  push:
+    tags:
+      - "yuris-host-*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: yuris-host-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Read version and compute tag
+        id: meta
+        run: |
+          set -euo pipefail
+          VERSION_NAME=$(sed -n 's/^versionName = "\(.*\)"/\1/p' gradle/libs.versions.toml | head -n1)
+          VERSION_CODE=$(sed -n 's/^versionCode = "\(.*\)"/\1/p' gradle/libs.versions.toml | head -n1)
+          [[ -n "$VERSION_NAME" && -n "$VERSION_CODE" ]] || {
+            echo "::error::cannot read versionName/versionCode from gradle/libs.versions.toml"
+            exit 1
+          }
+          TAG="yuris-host-${VERSION_NAME}"
+          if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" != "$TAG" ]]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match ${TAG}; bump gradle/libs.versions.toml or use the right tag"
+            exit 1
+          fi
+          echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "Releasing ${TAG} (versionCode ${VERSION_CODE})"
+
+      - name: Refuse to overwrite an existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${{ steps.meta.outputs.tag }}" >/dev/null 2>&1; then
+            echo "::error::Release ${{ steps.meta.outputs.tag }} already exists; bump versionName/versionCode instead of replacing a published APK."
+            exit 1
+          fi
+
+      - name: Fetch and verify the pinned engine library
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          chmod +x tools/fetch-engine.sh
+          KERNEL_RELEASE=$(jq -r .release engine/source-lock.json)
+          tools/fetch-engine.sh --release "$KERNEL_RELEASE"
+          test -f app/src/main/jniLibs/arm64-v8a/libyu_host_android.so
+          test -f app/src/main/jniLibs/x86_64/libyu_host_android.so
+
+      - name: Decode signing key
+        env:
+          YURIS_KEYSTORE_BASE64: ${{ secrets.YURIS_KEYSTORE_BASE64 }}
+          YURIS_KEYSTORE_PASSWORD: ${{ secrets.YURIS_KEYSTORE_PASSWORD }}
+          YURIS_KEY_ALIAS: ${{ secrets.YURIS_KEY_ALIAS }}
+          YURIS_KEY_PASSWORD: ${{ secrets.YURIS_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          missing=0
+          for name in YURIS_KEYSTORE_BASE64 YURIS_KEYSTORE_PASSWORD YURIS_KEY_ALIAS YURIS_KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing GitHub secret: ${name}"
+              missing=1
+            fi
+          done
+          [[ "$missing" -eq 0 ]] || exit 1
+          keystore="${RUNNER_TEMP}/yuris-release.keystore"
+          printf '%s' "$YURIS_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          {
+            echo "YURIS_KEYSTORE_FILE=${keystore}"
+            echo "YURIS_KEYSTORE_PASSWORD=${YURIS_KEYSTORE_PASSWORD}"
+            echo "YURIS_KEY_ALIAS=${YURIS_KEY_ALIAS}"
+            echo "YURIS_KEY_PASSWORD=${YURIS_KEY_PASSWORD}"
+          } >> "$GITHUB_ENV"
+
+      - name: Install SDK components
+        run: |
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" >/dev/null
+
+      - name: Build and test
+        run: |
+          ./gradlew :app:testDebugUnitTest :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Verify the APK
+        run: |
+          set -euo pipefail
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -n1)
+          [[ -n "$APK" ]] || { echo "::error::no release APK"; exit 1; }
+          BT=$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -n1)
+          "$BT/apksigner" verify --verbose --print-certs "$APK" | tee "${RUNNER_TEMP}/apksigner.txt"
+          if grep -qi 'Android Debug' "${RUNNER_TEMP}/apksigner.txt"; then
+            echo "::error::APK is signed with a debug key"
+            exit 1
+          fi
+          "$BT/aapt2" dump badging "$APK" | tee "${RUNNER_TEMP}/badging.txt"
+          grep -q "package: name='com.tyranor.next.yuris'" "${RUNNER_TEMP}/badging.txt"
+          if grep -q 'launchable-activity' "${RUNNER_TEMP}/badging.txt"; then
+            echo "::error::host APK must not have a launcher entry"
+            exit 1
+          fi
+          unzip -l "$APK" | grep -q 'lib/arm64-v8a/libyu_host_android.so'
+          unzip -l "$APK" | grep -q 'lib/x86_64/libyu_host_android.so'
+          mkdir -p dist
+          cp "$APK" dist/Tyranor-Next-YU-RIS.apk
+          sha256sum dist/Tyranor-Next-YU-RIS.apk
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.meta.outputs.tag }}"
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            gh release create "$TAG" dist/Tyranor-Next-YU-RIS.apk \
+              --title "YU-RIS host ${{ steps.meta.outputs.version_name }}" \
+              --generate-notes \
+              --latest
+          else
+            gh release create "$TAG" dist/Tyranor-Next-YU-RIS.apk \
+              --target "${GITHUB_SHA}" \
+              --title "YU-RIS host ${{ steps.meta.outputs.version_name }}" \
+              --generate-notes \
+              --latest
+          fi
