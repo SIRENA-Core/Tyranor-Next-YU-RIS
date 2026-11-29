@@ -3,7 +3,7 @@
 本目录不存放源码或二进制，只记录宿主依赖的 `yuris-kernel` 版本。
 
 - [`source-lock.json`](source-lock.json)：锁定的内核仓库、发布标签、提交、发布资产与 SHA-256。
-- 取产物：`tools/fetch-engine.sh ../yuris-kernel`（本地检出）或 `tools/fetch-engine.sh --release v0.5.4`（GitHub Release）。
+- 取产物：`tools/fetch-engine.sh ../yuris-kernel`（本地检出）或 `tools/fetch-engine.sh --release v0.5.5`（GitHub Release）。
 
 ## 升级流程
 

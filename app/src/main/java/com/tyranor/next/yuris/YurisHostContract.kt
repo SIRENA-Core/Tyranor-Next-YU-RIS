@@ -11,7 +11,7 @@ object YurisHostContract {
     const val PACKAGE = "com.tyranor.next.yuris"
 
     /** 宿主 versionCode；Tyranor-Next 的 `minimumVersionCode` 取这个值。 */
-    const val VERSION_CODE = 3
+    const val VERSION_CODE = 4
 
     const val ACTION_RUN = "com.tyranor.next.yuris.action.RUN"
 

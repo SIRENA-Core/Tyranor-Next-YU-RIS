@@ -73,7 +73,7 @@ Tyranor-Next-YU-RIS/
 ```bash
 # 1. 取引擎 so（二选一）
 tools/fetch-engine.sh ../yuris-kernel          # 本地内核检出
-tools/fetch-engine.sh --release v0.5.4         # 从内核 Release 下载
+tools/fetch-engine.sh --release v0.5.5         # 从内核 Release 下载
 
 # 2. 编译
 ./gradlew :app:assembleDebug

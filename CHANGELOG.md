@@ -2,6 +2,14 @@
 
 格式参照 Keep a Changelog；版本号与发布标签 `yuris-host-<version>` 对应。
 
+## [0.1.1] - 2026-11-29
+
+### Changed
+
+- 引擎内核升至 **yuris-kernel v0.5.5**（commit `c7a8114`）：Android 外置播放接入 FFmpeg 软解（WMV/VC-1、AVI、FLV、MPEG-PS/TS 等系统不支持的格式），补齐桌面与安卓影片音频；新增 0.263/0.289/0.290 商业样本启动、存档交换与缩略图；修复读档缩略图拉伸与存档路径校验。
+- `movie_backend` 选项改为 `auto` / `media` / `ffmpeg` / `builtin`：`media` 只走系统媒体硬解，`ffmpeg` 强制内置 FFmpeg 软解，二者在宿主 JSON 层映射为引擎 `external` 路由；旧的 `external` 归一为 `auto`。
+- 宿主 versionCode 升至 4。
+
 ## [0.1.0] - 2026-11-27
 
 ### Changed

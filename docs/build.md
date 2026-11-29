@@ -24,7 +24,7 @@ sdk.dir=E:/Software/Android
 tools/fetch-engine.sh ../yuris-kernel
 
 # 或从内核 Release 下载（会按 source-lock.json 校验 SHA-256）
-tools/fetch-engine.sh --release v0.5.4
+tools/fetch-engine.sh --release v0.5.5
 ```
 
 产物落到：
@@ -90,7 +90,7 @@ app/src/main/jniLibs/
 
 - `.github/workflows/build.yml`：push / PR 编译 debug；构建前按 `engine/source-lock.json` 取固定版本 so，产物可直接安装。
 - `.github/workflows/release.yml`：推送 `yuris-host-*` 标签或手动运行。读取 `gradle/libs.versions.toml` 的版本 → 下载并校验 so → 正式签名打包 → 校验包名、无桌面入口、两 ABI、非 debug 签名 → 以 `Tyranor-Next-YU-RIS.apk` 发布 latest Release。Release 正文为一句：`YU-RIS host APK <version> (versionCode N), commit <宿主 commit>. Kernel yuris-kernel <release> (<kernel commit>).`
-- 标签必须与 `versionName` 一致（如 `yuris-host-0.1.0`）；同名 Release 已存在时拒绝覆盖。
+- 标签必须与 `versionName` 一致（如 `yuris-host-0.1.1`）；同名 Release 已存在时拒绝覆盖。
 - 仓库 secrets：`YURIS_KEYSTORE_BASE64`（keystore 的 base64）、`YURIS_KEYSTORE_PASSWORD`、`YURIS_KEY_ALIAS`、`YURIS_KEY_PASSWORD`。缺任意一个发版直接失败，不会回落到 debug 签名。
 - 组织若把 Actions 默认权限设为只读（`SIRENA-Core` 当前如此），额外添加 `RELEASE_TOKEN`：fine-grained PAT，仅授权本仓库，`Contents: Read and write`。`release.yml` 优先用它创建 Release；未配置时回落 `GITHUB_TOKEN`。
 - 发版后同步主 App 的 `YurisHostContract.VERSION_CODE`（`minimumVersionCode`）。

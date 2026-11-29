@@ -57,7 +57,7 @@ Tyranor-Next 选择保存位置
 | `fps` | int，30–120 | `60` | 内核 `fps` |
 | `backend` | `wgpu` / `soft` | `wgpu` | 内核 `backend`；`soft` 时 GPU 接口不生效 |
 | `gpu_backend` | `auto` / `gles` / `vulkan` | `auto` | 内核 `gpu_backend`（仅 `backend=wgpu`） |
-| `movie_backend` | `auto` / `builtin` / `external` | `auto` | 内核 `movie_backend` |
+| `movie_backend` | `auto` / `media` / `ffmpeg` / `builtin` | `auto` | 内核 `movie_backend`；`media` = 系统媒体硬解，`ffmpeg` = 内置 FFmpeg 软解，`builtin` = 内置 MPEG-1 |
 | `save_codec` | `auto` / `zlib` / `snappy` | `auto` | 内核 `save_codec`；`auto` 时不下发该键 |
 | `patch` | `auto` / `original` / `gbk` / `big5` / `cp949` / `cp1252` / `tunnel` / `utf8` | `auto` | 内核 `patch` |
 | `font_file` | String，已复制到 `<GAME_DIR>/fonts/tyranor/` 的字体绝对路径 | 空 | 内核 `font_file`；空 = 不指定 |
@@ -84,7 +84,7 @@ Tyranor-Next 选择保存位置
 
 | 项 | 值 |
 | --- | --- |
-| 宿主 `versionCode` | 3（`YurisHostContract.VERSION_CODE`，新增无界面导出翻译入口） |
+| 宿主 `versionCode` | 4（`YurisHostContract.VERSION_CODE`，内核 v0.5.5 + FFmpeg 软解 + 无界面导出翻译） |
 | 最低接受版本 | 主 App 的 `minimumVersionCode` 取 2 |
 | 发布标签 | `yuris-host-<version>` |
 | 资产名 | `Tyranor-Next-YU-RIS.apk`（固定地址） |

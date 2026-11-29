@@ -80,7 +80,10 @@ internal data class YurisSettings(
             backend = oneOf(json.optString("backend", "wgpu"), "wgpu", "soft"),
             fps = json.optInt("fps", 60).coerceIn(FPS_MIN, FPS_MAX),
             gpuBackend = oneOf(json.optString("gpu_backend", "auto"), "auto", "gles", "vulkan"),
-            movieBackend = oneOf(json.optString("movie_backend", "auto"), "auto", "builtin", "external"),
+            movieBackend = oneOf(
+                json.optString("movie_backend", "auto"),
+                "auto", "media", "ffmpeg", "builtin",
+            ),
             saveCodec = oneOf(json.optString("save_codec", "auto"), "auto", "zlib", "snappy"),
             patch = oneOf(
                 json.optString("patch", "auto"),
