@@ -20,7 +20,7 @@
 
 ## 游戏页
 
-`app/src/main/java/com/tyranor/next/yuris/MainActivity.java`、`DialogPresenter.java`、`I18n.java`、`assets/i18n/` 与弹窗图标取自 [yuris-kernel](https://github.com/NotFaceGUI/yuris-kernel) 的 Android 第三方模块，GPL-3.0-or-later；本仓库只改包名与启动参数映射。
+`app/src/main/java/com/tyranor/next/yuris/MainActivity.java`、`DialogPresenter.java`、`I18n.java`、`assets/i18n/` 与弹窗图标取自 [yuris-kernel](https://github.com/NotFaceGUI/yuris-kernel) 的 Android 第三方模块，GPL-3.0-or-later；本仓库只改包名、启动参数映射、版本角标，并在 `YurisLaunchActivity` 增加无界面导出翻译入口。
 
 ## 应用图标
 
