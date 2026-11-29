@@ -2,6 +2,14 @@
 
 格式参照 Keep a Changelog；版本号与发布标签 `yuris-host-<version>` 对应。
 
+## [0.1.2] - 2026-11-29
+
+### Changed
+
+- 引擎内核升至 **yuris-kernel v0.5.6**（commit `c38e6f8`）：修复开启「调试日志」后日志文件仍只记 warn（`log_level` 现在真正决定文件门槛，`quiet` 只压 logcat）；日志文件打不开时降级继续启动而不是拒绝启动；补齐影片音轨选轨与静音判定的自证日志，修复影片音频音量与采样率对照；修复 SAVE 写盘后块快照未释放、包内路径逐字节归一、目录枚举顺序导致的读档 FILENO 指向另一剧本。
+- 宿主 versionCode 升至 5。
+- 无壳侧改动：0.5.6 未新增或改名 `RunConfig` 键，`YurisSettings` 与 JNI 契约保持原样。
+
 ## [0.1.1] - 2026-11-29
 
 ### Changed

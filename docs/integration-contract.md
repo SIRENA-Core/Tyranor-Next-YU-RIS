@@ -84,8 +84,8 @@ Tyranor-Next 选择保存位置
 
 | 项 | 值 |
 | --- | --- |
-| 宿主 `versionCode` | 4（`YurisHostContract.VERSION_CODE`，内核 v0.5.5 + FFmpeg 软解 + 无界面导出翻译） |
-| 最低接受版本 | 主 App 的 `minimumVersionCode` 取 2 |
+| 宿主 `versionCode` | 5（`YurisHostContract.VERSION_CODE`，内核 v0.5.6 + FFmpeg 软解 + 无界面导出翻译） |
+| 最低接受版本 | 主 App 的 `minimumVersionCode` 取 4：0.5.6 未改动 JNI 与配置键，宿主 0.1.1（versionCode 4）仍然兼容；只有契约破坏性变更才提高该值 |
 | 发布标签 | `yuris-host-<version>` |
 | 资产名 | `Tyranor-Next-YU-RIS.apk`（固定地址） |
 | 更新源 | `ExternalEngineReleaseSource("SIRENA-Core/Tyranor-Next-YU-RIS", "yuris-host-")` |

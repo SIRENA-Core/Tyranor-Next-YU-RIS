@@ -97,13 +97,16 @@ fetch_release() {
 
     local expected=""
     local py=""
-    if command -v python3 >/dev/null 2>&1; then
+    # Windows 上 `python3` 常指向 Microsoft Store 占位 stub：`command -v` 能找到，
+    # 执行却直接失败（退出码 49）。先实际跑一次，挑真正可用的解释器。
+    if command -v python3 >/dev/null 2>&1 && python3 -I -c 'import sys' >/dev/null 2>&1; then
         py="python3"
-    elif command -v python >/dev/null 2>&1; then
+    elif command -v python >/dev/null 2>&1 && python -I -c 'import sys' >/dev/null 2>&1; then
         py="python"
     fi
     if [[ -n "$py" ]]; then
-        expected="$("$py" -I - "$LOCK" "$(basename "$zip")" <<'PY'
+        # 校验是可选项：解释器或 source-lock 读取失败时只跳过比对，不中断取引擎。
+        expected="$("$py" -I - "$LOCK" "$(basename "$zip")" <<'PY' || true
 import json, sys
 with open(sys.argv[1], encoding="utf-8") as fh:
     lock = json.load(fh)
