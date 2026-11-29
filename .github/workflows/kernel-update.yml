@@ -1,0 +1,140 @@
+name: Check yuris-kernel updates
+
+# 每日检查 NotFaceGUI/yuris-kernel 的最新 Release；有新版本时自动更新
+# engine/source-lock.json、拉取固定 so 并编译，然后开一个待人工复核的 PR。
+# 不自动合并、不自动发版：内核参数变化（如 movie_backend）仍需人工对齐。
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: yuris-kernel-update
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.RELEASE_TOKEN }}
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK components
+        run: |
+          set -euo pipefail
+          SDKMANAGER=$(command -v sdkmanager || ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -n1)
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" >/dev/null
+
+      - name: Resolve kernel release
+        id: meta
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          set -euo pipefail
+          LATEST=$(gh api repos/NotFaceGUI/yuris-kernel/releases/latest --jq .tag_name)
+          CURRENT=$(jq -r .release engine/source-lock.json)
+          echo "latest=${LATEST}" >> "$GITHUB_OUTPUT"
+          echo "current=${CURRENT}" >> "$GITHUB_OUTPUT"
+          if [[ -z "$LATEST" || "$LATEST" == "$CURRENT" ]]; then
+            echo "kernel is up to date (${CURRENT})"
+            echo "updated=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          ASSET=$(gh api repos/NotFaceGUI/yuris-kernel/releases/latest \
+            --jq '.assets[] | select(.name | endswith("-android-so.zip"))')
+          SHA=$(jq -r '.digest // empty' <<<"$ASSET" | sed 's/^sha256://')
+          SIZE=$(jq -r '.size // empty' <<<"$ASSET")
+          NAME=$(jq -r '.name // empty' <<<"$ASSET")
+          COMMIT=$(gh api "repos/NotFaceGUI/yuris-kernel/commits/${LATEST}" --jq .sha)
+          [[ -n "$SHA" && -n "$SIZE" && -n "$NAME" && -n "$COMMIT" ]] || {
+            echo "::error::cannot resolve kernel release asset metadata"
+            exit 1
+          }
+          {
+            echo "updated=true"
+            echo "asset_name=${NAME}"
+            echo "asset_sha=${SHA}"
+            echo "asset_size=${SIZE}"
+            echo "commit=${COMMIT}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Update source lock
+        if: steps.meta.outputs.updated == 'true'
+        env:
+          TAG: ${{ steps.meta.outputs.latest }}
+          COMMIT: ${{ steps.meta.outputs.commit }}
+          ASSET_NAME: ${{ steps.meta.outputs.asset_name }}
+          ASSET_SHA: ${{ steps.meta.outputs.asset_sha }}
+          ASSET_SIZE: ${{ steps.meta.outputs.asset_size }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, datetime
+          path = "engine/source-lock.json"
+          with open(path, encoding="utf-8") as f:
+              lock = json.load(f)
+          lock["release"] = os.environ["TAG"]
+          lock["commit"] = os.environ["COMMIT"]
+          lock["commitDate"] = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+          lock.setdefault("artifact", {})
+          lock["artifact"]["releaseAsset"] = os.environ["ASSET_NAME"]
+          lock["artifact"]["releaseAssetSha256"] = os.environ["ASSET_SHA"]
+          lock["artifact"]["releaseAssetSize"] = int(os.environ["ASSET_SIZE"])
+          with open(path, "w", encoding="utf-8") as f:
+              json.dump(lock, f, ensure_ascii=False, indent=2)
+              f.write("\n")
+          PY
+
+      - name: Fetch and build with the new kernel
+        if: steps.meta.outputs.updated == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          set -euo pipefail
+          chmod +x tools/fetch-engine.sh
+          tools/fetch-engine.sh --release "${{ steps.meta.outputs.latest }}"
+          ./gradlew :app:assembleDebug --no-daemon --console=plain
+
+      - name: Open update PR
+        if: steps.meta.outputs.updated == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          TAG: ${{ steps.meta.outputs.latest }}
+          SHA: ${{ steps.meta.outputs.asset_sha }}
+          SIZE: ${{ steps.meta.outputs.asset_size }}
+        run: |
+          set -euo pipefail
+          BRANCH="chore/kernel-${TAG}"
+          if gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq '.[0].number' | grep -q .; then
+            echo "PR for ${BRANCH} already exists"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add engine/source-lock.json
+          git commit -m "chore: 升级内核到 ${TAG}"
+          git push --force-with-lease origin "$BRANCH"
+          gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
+            --title "chore: 升级内核到 ${TAG}" \
+            --body "自动检测到 yuris-kernel ${TAG}。
+
+          - 发布页：https://github.com/NotFaceGUI/yuris-kernel/releases/tag/${TAG}
+          - android-so.zip SHA-256：\`${SHA}\`（${SIZE} bytes）
+          - 已更新 \`engine/source-lock.json\` 并用该产物完成 debug 编译。
+
+          请人工复核内核参数变化（如 \`movie_backend\`、存档/编码），同步宿主 \`YurisSettings\`、主 App 选项、CHANGELOG 与版本号后再合并；本 PR 不自动发版。"
