@@ -1,10 +1,10 @@
 # Tyranor Next YU-RIS
 
-Tyranor-Next 的 **YU-RIS（ユリス）** 外置宿主 APK。独立安装，由 Tyranor-Next 通过显式 Intent 启动；引擎内核复用 [yuris-kernel](https://github.com/NotFaceGUI/yuris-kernel) 的 `libyu_host_android.so`，本仓库负责协议入口、存储权限、画面呈现、输入、DIALOG 与翻译模板导出。
+Tyranor-Next 的 **YU-RIS（ユーリス）** 外置宿主 APK。独立安装，由 Tyranor-Next 通过显式 Intent 启动；引擎内核复用 [yuris-kernel](https://github.com/NotFaceGUI/yuris-kernel) 的 `libyu_host_android.so`，本仓库负责协议入口、存储权限、画面呈现、输入、DIALOG 与翻译模板导出。
 
 | | |
 | --- | --- |
-| 引擎 | **YU-RIS**（ユリス），开发商 SIRO |
+| 引擎 | **YU-RIS**（ユーリス），开发商 [Firstia](https://yu-ris.net/) |
 | 维护 | [SIRENA-Core](https://github.com/SIRENA-Core)（Tyranor-Next 外置模块） |
 | 宿主包名 | `com.tyranor.next.yuris` |
 | 入口 Action | `com.tyranor.next.yuris.action.RUN` |
@@ -117,5 +117,5 @@ adb shell am start -n com.tyranor.next.yuris/.YurisLaunchActivity \
 - 宿主仓库：[`SIRENA-Core/Tyranor-Next-YU-RIS`](https://github.com/SIRENA-Core/Tyranor-Next-YU-RIS)，作为 Tyranor-Next 的外置模块维护。
 - 内核：[`NotFaceGUI/yuris-kernel`](https://github.com/NotFaceGUI/yuris-kernel)，作者 NotFaceGUI；本仓库只消费其 `libyu_host_android.so`，不复制内核源码。
 - 游戏页：`MainActivity` / `DialogPresenter` / `I18n` 与 `assets/i18n` 取自 yuris-kernel 的 Android 第三方模块。
-- YU-RIS 引擎、名称与商标归 **SIRO**；本项目与 SIRO 无隶属关系，仅用于运行用户自有的游戏数据。
+- YU-RIS 引擎与名称归其开发商 **Firstia**；本项目与 Firstia 无隶属关系，仅用于运行用户自有的游戏数据。
 - 本仓库与 `libyu_host_android.so` 均为 **GPL-3.0-or-later**。仓库不包含官方引擎代码、游戏数据或存档；引擎行为以官方引擎的可观测结果为唯一真值。第三方组件见 [`NOTICE.md`](NOTICE.md)。

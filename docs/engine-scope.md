@@ -6,7 +6,7 @@
 
 ## 1. 名称
 
-- 正式名称：**YU-RIS**（日文「ユリス」），开发商 **SIRO**。
+- 正式名称：**YU-RIS**（日文「ユーリス」），开发商 **Firstia**（[官方站](https://yu-ris.net/)；日文 Wikipedia 亦记为 Firstia）。
 - 英文写法统一全大写 `YU-RIS`；不要写 `YuRis` / `Yuris` / `Yu-ris`。
 - 仓库名遵循组织风格：`Tyranor-Next-YU-RIS`（保留 `YU-RIS` 的连字符）；Android 包名只能小写，因此是 `com.tyranor.next.yuris`。
 

@@ -4,10 +4,10 @@
 
 | 术语 | 含义 |
 | --- | --- |
-| YU-RIS | SIRO 开发的视觉小说引擎，日文名「ユリス」。官方英文写法全大写，仓库与文档统一写 `YU-RIS`。 |
+| YU-RIS | Firstia 开发的视觉小说引擎，日文名「ユーリス」。官方英文写法全大写，仓库与文档统一写 `YU-RIS`。 |
 | BETA 2 / BETA 3 / BETA 4 | 官方三条版本主线；BETA 4（0.450–0.495）是当前主线，BETA 3（0.276–0.292）自内核 v0.5.5 起标记为可用，BETA 2（0.255）仍在适配中。 |
 | 5xx | YU-RIS 官方商业分支（0.500–0.555），自内核 v0.5.5 起标记为可用；与 BETA 2/3/4 共用命令表族但封包与表布局不同。 |
-| yuris-kernel | SIRO 引擎的 Rust 重实现，作者 NotFaceGUI，GPL-3.0-or-later；宿主只通过 JNI 消费其运行库。 |
+| yuris-kernel | YU-RIS 引擎的 Rust 重实现，作者 NotFaceGUI，GPL-3.0-or-later；宿主只通过 JNI 消费其运行库。 |
 | SIRENA-Core | Tyranor-Next 及其外置宿主模块所在的 GitHub 组织；本仓库的维护方。 |
 | YPF | YU-RIS 的资源封包格式（`.ypf`）；含 0.255–0.495 与 5xx 两种布局。 |
 | YBN | `ysbin/` 下的编译表 / 脚本容器（`ysc`、`ysl`、`ysv`、`yst_list`、`yse`、`yst`、`yscfg` 等）。 |

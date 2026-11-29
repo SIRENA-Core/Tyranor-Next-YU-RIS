@@ -4,7 +4,7 @@
 
 ## 边界与事实源
 
-- **归属**：宿主仓库是 [`SIRENA-Core/Tyranor-Next-YU-RIS`](https://github.com/SIRENA-Core/Tyranor-Next-YU-RIS)，由 SIRENA-Core 维护；内核 [yuris-kernel](https://github.com/NotFaceGUI/yuris-kernel) 的作者是 NotFaceGUI；YU-RIS 引擎与商标归 SIRO，本项目与 SIRO 无隶属关系。
+- **归属**：宿主仓库是 [`SIRENA-Core/Tyranor-Next-YU-RIS`](https://github.com/SIRENA-Core/Tyranor-Next-YU-RIS)，由 SIRENA-Core 维护；内核 [yuris-kernel](https://github.com/NotFaceGUI/yuris-kernel) 的作者是 NotFaceGUI；YU-RIS 引擎与名称归 Firstia，本项目与 Firstia 无隶属关系。
 - **本仓库只做宿主**：Intent 协议、存储权限、上屏、输入、DIALOG、翻译模板导出、生命周期。引擎语义（版本、封包、脚本、渲染、存档格式）全部在 [yuris-kernel](https://github.com/NotFaceGUI/yuris-kernel)，这里不复制、不重写、不另立兼容口径。
 - **内核产物锁定**：`engine/source-lock.json` 记录提交与发布产物；升级内核必须同时更新该文件、`tools/fetch-engine.sh` 的默认版本与 `docs/build.md` 的验收记录。
 - **契约只定义一处**：包名、Action、extra 键集中在 `YurisHostContract.kt`；Tyranor-Next 侧持有一份同值常量，改动必须两边同步提交。
