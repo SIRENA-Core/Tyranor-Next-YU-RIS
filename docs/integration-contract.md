@@ -37,7 +37,7 @@ Tyranor-Next 选择保存位置
 | `com.tyranor.next.yuris.extra.GAME_DIR` | String，游戏根绝对路径，必填 |
 | `com.tyranor.next.yuris.extra.TITLE` | String，显示名，可选 |
 | `com.tyranor.next.yuris.extra.SETTINGS` | String，扁平 JSON，可选 |
-| `com.tyranor.next.yuris.extra.EXPORT_PATH` | String，导出成功时回传的 `translate.json` 绝对路径 |
+| `com.tyranor.next.yuris.extra.EXPORT_PATH` | String，导出成功时回传的 `translate.json` 绝对路径；**协议约定其位于 `<GAME_DIR>/tyranor/export/` 内**，主 App 侧按此校验后才复制 |
 | `com.tyranor.next.yuris.extra.EXPORT_ERROR` | String，导出失败时回传的错误摘要 |
 
 校验规则：
