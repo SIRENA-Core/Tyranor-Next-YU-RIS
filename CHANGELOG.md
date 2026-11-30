@@ -8,7 +8,7 @@
 
 - 翻译导出失败改回传类型化错误码（`no_game_dir` / `engine` / `internal`），与主 App 侧的错误码映射对齐；内核或底层原始错误详情改经新增的 `EXTRA_EXPORT_DETAIL` 回传，仅供日志、不再直接展示给用户。
 - 删除两端都没实现的 `EXTRA_GAME_KEY` 死声明，契约文档与术语表同步。
-- 引擎内核维持 **yuris-kernel v0.5.6**（`source-lock` 未变）；宿主 versionCode 升至 6。
+- 内核 tag 维持 **yuris-kernel v0.5.6**，但发布资产已随内核侧问题修复重推（`source-lock` 同步新哈希与 commit `70adf3a`）；宿主 versionCode 升至 6。
 
 ## [0.1.2] - 2026-11-29
 
