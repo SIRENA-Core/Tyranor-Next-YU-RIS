@@ -25,7 +25,6 @@ Tyranor-Next 的 **YU-RIS（ユーリス）** 外置宿主 APK。独立安装，
 | Action | `com.tyranor.next.yuris.action.RUN` |
 | `EXTRA_GAME_DIR` | 游戏根目录绝对路径（必填） |
 | `EXTRA_TITLE` | 游戏显示名（可选） |
-| `EXTRA_GAME_KEY` | 每游戏稳定键（可选） |
 | `EXTRA_SETTINGS` | 扁平 JSON 运行配置（可选） |
 
 完整字段、设置键与主 App 侧接入清单见 [`docs/integration-contract.md`](docs/integration-contract.md)。

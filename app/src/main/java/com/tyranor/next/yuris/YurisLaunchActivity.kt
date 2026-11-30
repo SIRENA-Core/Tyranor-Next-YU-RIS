@@ -194,12 +194,15 @@ class YurisLaunchActivity : Activity() {
     /** 无界面导出 translate.json：纯文件 IO，放后台线程；结果通过 setResult 回传。 */
     private fun exportTranslation() {
         val folder = gameDir ?: run {
-            fail(getString(R.string.launch_missing_game_dir))
+            fail(getString(R.string.launch_missing_game_dir), YurisHostContract.EXPORT_ERROR_NO_GAME_DIR)
             return
         }
         val dir = File(folder)
         if (!dir.isDirectory) {
-            fail(getString(R.string.launch_missing_game_dir_on_disk, folder))
+            fail(
+                getString(R.string.launch_missing_game_dir_on_disk, folder),
+                YurisHostContract.EXPORT_ERROR_NO_GAME_DIR,
+            )
             return
         }
         val outDir = File(dir, "tyranor/export").apply { mkdirs() }
@@ -225,7 +228,9 @@ class YurisLaunchActivity : Activity() {
                     )
                     setResult(RESULT_OK, result)
                 } else {
-                    result.putExtra(YurisHostContract.EXTRA_EXPORT_ERROR, reply)
+                    // 错误码给用户文案映射用；内核原文只进 EXTRA_EXPORT_DETAIL 供日志。
+                    result.putExtra(YurisHostContract.EXTRA_EXPORT_ERROR, YurisHostContract.EXPORT_ERROR_ENGINE)
+                    result.putExtra(YurisHostContract.EXTRA_EXPORT_DETAIL, reply)
                     setResult(RESULT_CANCELED, result)
                 }
                 finish()
@@ -233,13 +238,15 @@ class YurisLaunchActivity : Activity() {
         }, "yu-translate-export").start()
     }
 
-    private fun fail(message: String) {
+    private fun fail(message: String, code: String = YurisHostContract.EXPORT_ERROR_INTERNAL) {
         Log.e(TAG, message)
         dispatched = true
         if (exportMode) {
             setResult(
                 RESULT_CANCELED,
-                Intent().putExtra(YurisHostContract.EXTRA_EXPORT_ERROR, message),
+                Intent()
+                    .putExtra(YurisHostContract.EXTRA_EXPORT_ERROR, code)
+                    .putExtra(YurisHostContract.EXTRA_EXPORT_DETAIL, message),
             )
         }
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()

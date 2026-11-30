@@ -36,7 +36,6 @@ Tyranor-Next 选择保存位置
 | Action | `com.tyranor.next.yuris.action.RUN`（启动游戏）/ `...action.EXPORT_TRANSLATION`（导出翻译） |
 | `com.tyranor.next.yuris.extra.GAME_DIR` | String，游戏根绝对路径，必填 |
 | `com.tyranor.next.yuris.extra.TITLE` | String，显示名，可选 |
-| `com.tyranor.next.yuris.extra.GAME_KEY` | String，每游戏稳定键，可选 |
 | `com.tyranor.next.yuris.extra.SETTINGS` | String，扁平 JSON，可选 |
 | `com.tyranor.next.yuris.extra.EXPORT_PATH` | String，导出成功时回传的 `translate.json` 绝对路径 |
 | `com.tyranor.next.yuris.extra.EXPORT_ERROR` | String，导出失败时回传的错误摘要 |
