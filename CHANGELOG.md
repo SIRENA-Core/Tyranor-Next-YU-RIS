@@ -2,6 +2,15 @@
 
 格式参照 Keep a Changelog；版本号与发布标签 `yuris-host-<version>` 对应。
 
+## [0.1.5] - 2026-12-05
+
+### Changed
+
+- 引擎内核升至 **yuris-kernel v0.5.9**（commit `da50d48`）：官方 0.474 HD 构建的 MATH3D 位置缩放（1.28 = 1024/800）改为按官方 exe 构建指纹自动识别——未下发 `math3d_scale` 时命中指纹即自动生效，其它构建维持 1.0，同一构建族免配置；新增跨平台 `math3d_scale` 参数（「3D 缩放系数」，可显式覆盖）；修复 GO 跳转后 IF/LOOP 块深度未按引擎语义重置。
+- 新增的 `math3d_scale` 宿主壳本轮未透传，按内核自动识别生效；主 App 侧 UI 计划 0.6.0 统一接入。
+- 宿主 versionCode 升至 8。
+- 无壳侧改动：`YurisSettings` 与 JNI 契约保持原样；主 App 无需更新（协议最低要求维持 v0.5.5）。
+
 ## [0.1.4] - 2026-12-02
 
 ### Changed
