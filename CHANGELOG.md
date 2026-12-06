@@ -2,6 +2,14 @@
 
 格式参照 Keep a Changelog；版本号与发布标签 `yuris-host-<version>` 对应。
 
+## [0.1.7] - 2026-12-06
+
+### Changed
+
+- 内核仍为 **yuris-kernel v0.5.9**，发布 tag 再次移至修复提交 `8211bb6`：兼容 zlib 头加裸 deflate 无 Adler 尾的 v500 包；`source-lock` 同步新 commit 与重推资产的 sha256 / 大小。
+- 宿主 versionCode 升至 10。
+- 无壳侧改动：`YurisSettings` 与 JNI 契约保持原样；主 App 无需更新。
+
 ## [0.1.6] - 2026-12-06
 
 ### Changed
