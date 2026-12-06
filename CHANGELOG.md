@@ -2,6 +2,14 @@
 
 格式参照 Keep a Changelog；版本号与发布标签 `yuris-host-<version>` 对应。
 
+## [0.1.6] - 2026-12-06
+
+### Changed
+
+- 内核仍为 **yuris-kernel v0.5.9**，发布 tag 已移至修复提交 `3b0fe74`：零条目 YPF 按合法空挂载，不再拒绝 `pac/config.ypf`；`source-lock` 同步新 commit 与重推资产的 sha256 / 大小。
+- 宿主 versionCode 升至 9。
+- 无壳侧改动：`YurisSettings` 与 JNI 契约保持原样；主 App 无需更新。
+
 ## [0.1.5] - 2026-12-05
 
 ### Changed
