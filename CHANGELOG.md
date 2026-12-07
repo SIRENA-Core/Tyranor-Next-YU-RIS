@@ -2,6 +2,14 @@
 
 格式参照 Keep a Changelog；版本号与发布标签 `yuris-host-<version>` 对应。
 
+## [0.1.8] - 2026-12-07
+
+### Changed
+
+- 内核仍为 **yuris-kernel v0.5.9**，发布 tag 再次移至新提交 `b7bbc18`：支持 UniversalInjectorFramework 数据层，非 CP932 补丁自动缺字回退；`source-lock` 同步新 commit 与重推资产的 sha256 / 大小。
+- 宿主 versionCode 升至 11。
+- 无壳侧改动：`YurisSettings` 与 JNI 契约保持原样；主 App 无需更新。
+
 ## [0.1.7] - 2026-12-06
 
 ### Changed
