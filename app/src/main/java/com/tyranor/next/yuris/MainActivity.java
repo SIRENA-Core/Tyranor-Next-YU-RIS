@@ -704,6 +704,19 @@ public final class MainActivity extends Activity
         if (fontPath == null) {
             fontPath = "";
         }
+        // 字体只读宿主私有副本（与内核壳 StoragePaths.importFont 同口径）：
+        // 游戏目录裸路径在不同 ROM / 存储授权状态下可读性不一致，复制进
+        // filesDir/fonts 后与 ROM 版本、授权状态无关；复制失败回落源路径
+        // （内核会显式报「字体读取失败」，不静默换字体）。
+        if (!fontPath.isEmpty()) {
+            String privateFont = FontStore.importFont(this, fontPath);
+            if (privateFont != null) {
+                Log.i(TAG, "font: imported " + fontPath + " -> " + privateFont);
+                fontPath = privateFont;
+            } else {
+                Log.w(TAG, "font: import failed, fall back to source " + fontPath);
+            }
+        }
         String fontFamily = getIntent().getStringExtra(EXTRA_FONT_FAMILY);
         if (fontFamily == null) {
             fontFamily = "";

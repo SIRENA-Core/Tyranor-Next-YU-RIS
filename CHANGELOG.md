@@ -2,6 +2,16 @@
 
 格式参照 Keep a Changelog；版本号与发布标签 `yuris-host-<version>` 对应。
 
+## [0.1.9] - 2026-12-07
+
+### Changed
+
+- 内核仍为 **yuris-kernel v0.5.9**，发布 tag 再次移至新提交 `8b48cf11`（含字体导入与诊断提交）：Android 自动 GPU 后端改为 **Vulkan 优先**，规避 GLES 文本管线失败；补全字体文件加载 / 选择结果日志（`yu-font`）。
+- **壳侧跟随内核新字体方案**：启动时把 Tyranor-Next 下发的字体复制进宿主私有目录 `filesDir/fonts/`，内核只读沙盒内稳定副本（sfnt/TTC 头校验、64 MB 上限、临时文件原子改名、同名同内容复用；同名不同内容加 `-<sha256前8>` 后缀）。复制失败回落源路径并记录日志，内核仍会显式报「字体读取失败」，不静默换字体。
+- `source-lock` 同步新 commit 与重推资产的 sha256 / 大小。
+- 宿主 versionCode 升至 12。
+- 主 App 无需更新：协议键未变（`font_file` 语义不变，仅路径指向宿主私有副本）。
+
 ## [0.1.8] - 2026-12-07
 
 ### Changed
