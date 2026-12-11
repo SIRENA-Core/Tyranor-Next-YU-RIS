@@ -2,6 +2,13 @@
 
 格式参照 Keep a Changelog；版本号与发布标签 `yuris-host-<version>` 对应。
 
+## [0.2.0] - 2026-12-11
+
+### Added
+
+- 转发 Tyranor-Next 下发的 `compat_mode`（auto / strict / loose）与 `font_lock`（强制字体）到内核；旧宿主忽略这两个键，主 App 同步把最低宿主版本抬到 13。
+- 宿主 versionCode 升至 13。
+
 ## [0.1.9] - 2026-12-07
 
 ### Changed
