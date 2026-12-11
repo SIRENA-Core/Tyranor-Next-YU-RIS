@@ -49,7 +49,7 @@ Tyranor-Next 选择保存位置
 
 ## 3. `SETTINGS` 字段
 
-字段名与宿主 `YurisSettings` 一致；多数键直接映射到 yuris-kernel 的 run-config，`font_file` / `translate` 由主 App 在启动前复制到游戏目录。
+字段名与宿主 `YurisSettings` 一致；多数键直接映射到 yuris-kernel 的 run-config。`font_file` 是宿主可读的共享存储原始路径，由宿主 `FontStore` 复制进私有目录后交给内核；`translate` 仅保留旧版兼容。
 
 | 键 | 类型 / 可选值 | 默认 | 去向 |
 | --- | --- | --- | --- |
@@ -59,8 +59,10 @@ Tyranor-Next 选择保存位置
 | `movie_backend` | `auto` / `media` / `ffmpeg` / `builtin` | `auto` | 内核 `movie_backend`；`media` = 系统媒体硬解，`ffmpeg` = 内置 FFmpeg 软解，`builtin` = 内置 MPEG-1 |
 | `save_codec` | `auto` / `zlib` / `snappy` | `auto` | 内核 `save_codec`；`auto` 时不下发该键 |
 | `patch` | `auto` / `original` / `gbk` / `big5` / `cp949` / `cp1252` / `tunnel` / `utf8` | `auto` | 内核 `patch` |
-| `font_file` | String，已复制到 `<GAME_DIR>/fonts/tyranor/` 的字体绝对路径 | 空 | 内核 `font_file`；空 = 不指定 |
-| `translate` | String，`translate.json` 的绝对路径（复制到 `<GAME_DIR>/tyranor/`） | 空 | 内核 `translate`；空 = 关闭；由主 App 的单游戏设置维护 |
+| `font_file` | String，宿主可读的共享存储字体绝对路径 | 空 | 由 `FontStore` 复制进宿主私有目录后传给内核 `font_file`；空 = 不指定 |
+| `compat_mode` | `auto` / `strict` / `loose` | `auto` | 内核 `compat_mode` |
+| `font_lock` | bool | `true` | 内核 `font_lock`（所选字体覆盖存档/脚本字体） |
+| `translate` | String，`translate.json` 的绝对路径（旧版兼容） | 空 | 内核 `translate`；当前主 App 不再下发 |
 | `show_fps` | bool | `true` | 宿主浮层 |
 | `show_version` | bool | `true` | 宿主浮层 |
 | `bilinear_scale` | bool | `true` | 内核 `bilinear_scale` |
@@ -83,8 +85,8 @@ Tyranor-Next 选择保存位置
 
 | 项 | 值 |
 | --- | --- |
-| 宿主 `versionCode` | 5（`YurisHostContract.VERSION_CODE`，内核 v0.5.6 + FFmpeg 软解 + 无界面导出翻译） |
-| 最低接受版本 | 主 App 的 `minimumVersionCode` 取 4：0.5.6 未改动 JNI 与配置键，宿主 0.1.1（versionCode 4）仍然兼容；只有契约破坏性变更才提高该值 |
+| 宿主 `versionCode` | 13（0.2.0，转发 `compat_mode` / `font_lock`；内核仍为 v0.5.9） |
+| 最低接受版本 | 主 App 同版同步把 `minimumVersionCode` 抬到 13：旧宿主虽然能启动，但会静默忽略这两个键 |
 | 发布标签 | `yuris-host-<version>` |
 | 资产名 | `Tyranor-Next-YU-RIS.apk`（固定地址） |
 | 更新源 | `ExternalEngineReleaseSource("SIRENA-Core/Tyranor-Next-YU-RIS", "yuris-host-")` |

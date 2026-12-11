@@ -102,6 +102,10 @@ public final class MainActivity extends Activity
     static final String EXTRA_BILINEAR_SCALE = "bilinear_scale";
     /** 字体缺字补全:主字体缺字时用宿主注入/系统字体补字形。 */
     static final String EXTRA_FONT_FALLBACK = "font_fallback";
+    /** 数据兼容模式:auto(先严格、失败再宽松)/ strict / loose。 */
+    static final String EXTRA_COMPAT_MODE = "compat_mode";
+    /** 强制字体:所选字体覆盖存档/脚本字体选择(内核 font_lock,默认 true)。 */
+    static final String EXTRA_FONT_LOCK = "font_lock";
     /** 高级诊断:VM opcode 逐条耗时归因。 */
     static final String EXTRA_VM_PROFILE = "vm_profile";
     /** 高级诊断:资产装载/预取计时。 */
@@ -773,6 +777,11 @@ public final class MainActivity extends Activity
             if (!fontPath.isEmpty()) {
                 config.put("font_file", fontPath);
             }
+            String compatMode = getIntent().getStringExtra(EXTRA_COMPAT_MODE);
+            if (compatMode != null && !compatMode.trim().isEmpty()) {
+                config.put("compat_mode", compatMode.trim());
+            }
+            config.put("font_lock", getIntent().getBooleanExtra(EXTRA_FONT_LOCK, true));
             // ---- 新增参数(与 CLI 旗标一一对应;缺省不写键 = 用内核缺省) ----
             // 文本编码路线:汉化补丁的整包编码(原版/GBK/Big5/CP949/CP1252/UTF-8/SJIS 隧道)。
             String patch = getIntent().getStringExtra(EXTRA_PATCH);

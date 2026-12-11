@@ -7,8 +7,9 @@ import java.io.File
 /**
  * Tyranor-Next 下发的扁平 JSON 配置。
  *
- * <p>键名与 `YurisExternalEngineModule.buildSettingsJson` 一一对应。字体与翻译文件由主 App
- * 在启动前复制到游戏目录，宿主收到的已经是可读的绝对路径。未知键忽略，非法枚举回落默认值。
+ * <p>键名与 Tyranor-Next 的 `buildSettingsJson` 一一对应。`font_file` 是宿主可读的共享存储
+ * 原始路径，由宿主 `FontStore` 复制进私有目录后交给内核；`translate` 仅保留旧版兼容，
+ * 当前主 App 不再下发。未知键忽略，非法枚举回落默认值。
  */
 internal data class YurisSettings(
     val backend: String = "wgpu",
@@ -17,6 +18,8 @@ internal data class YurisSettings(
     val movieBackend: String = "auto",
     val saveCodec: String = "auto",
     val patch: String = "auto",
+    val compatMode: String = "auto",
+    val fontLock: Boolean = true,
     val fontFile: String = "",
     val translateFile: String = "",
     val showFps: Boolean = true,
@@ -39,6 +42,8 @@ internal data class YurisSettings(
             .put("gpu_backend", gpuBackend)
             .put("movie_backend", movieBackend)
             .put("patch", patch)
+            .put("compat_mode", compatMode)
+            .put("font_lock", fontLock)
             .put("bilinear_scale", bilinearScale)
             .put("font_fallback", fontFallback)
             .put("prefetch", prefetch)
@@ -89,6 +94,8 @@ internal data class YurisSettings(
                 json.optString("patch", "auto"),
                 "auto", "original", "gbk", "big5", "cp949", "cp1252", "tunnel", "utf8",
             ),
+            compatMode = oneOf(json.optString("compat_mode", "auto"), "auto", "strict", "loose"),
+            fontLock = json.optBoolean("font_lock", true),
             fontFile = json.optString("font_file", "").trim(),
             translateFile = json.optString("translate", "").trim(),
             showFps = json.optBoolean("show_fps", true),

@@ -167,6 +167,8 @@ class YurisLaunchActivity : Activity() {
                 putExtra(MainActivity.EXTRA_MOUSE_MODE, settings.mouseMode)
                 putExtra(MainActivity.EXTRA_FPS, settings.fps)
                 putExtra(MainActivity.EXTRA_PATCH, settings.patch)
+                putExtra(MainActivity.EXTRA_COMPAT_MODE, settings.compatMode)
+                putExtra(MainActivity.EXTRA_FONT_LOCK, settings.fontLock)
                 putExtra(MainActivity.EXTRA_BILINEAR_SCALE, settings.bilinearScale)
                 putExtra(MainActivity.EXTRA_FONT_FALLBACK, settings.fontFallback)
                 putExtra(MainActivity.EXTRA_DEBUG_LOG, settings.debugLog)
