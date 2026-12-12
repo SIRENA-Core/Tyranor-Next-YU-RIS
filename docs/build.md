@@ -24,7 +24,7 @@ sdk.dir=E:/Software/Android
 tools/fetch-engine.sh ../yuris-kernel
 
 # 或从内核 Release 下载（会按 source-lock.json 校验 SHA-256）
-tools/fetch-engine.sh --release v0.5.5
+tools/fetch-engine.sh --release v0.6.0
 ```
 
 产物落到：

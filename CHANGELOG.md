@@ -2,6 +2,15 @@
 
 格式参照 Keep a Changelog；版本号与发布标签 `yuris-host-<version>` 对应。
 
+## [0.2.1] - 2026-12-12
+
+### Changed
+
+- 内核升级到 **yuris-kernel v0.6.0**（commit `44a0f45`）：Meta18 索引条目后的 4×entryCount 遗留块兼容、0x4d 窗口宽松模式补读、SJISCODE 官方构建指纹修复 Big5 占位点、跨层文字快照与隐藏缓冲层文字修复、旧 yscfg 的 V500 布局裁决、translate.json v2 等。
+- `source-lock` 同步 v0.6.0 的 commit 与 so 资产 sha256 / 大小。
+- 宿主 versionCode 升至 14。
+- 协议键未变；主 App 无需更新。
+
 ## [0.2.0] - 2026-12-11
 
 ### Added
