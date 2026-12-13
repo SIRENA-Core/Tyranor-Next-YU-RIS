@@ -2,6 +2,15 @@
 
 格式参照 Keep a Changelog；版本号与发布标签 `yuris-host-<version>` 对应。
 
+## [0.2.2] - 2026-12-13
+
+### Changed
+
+- 内核仍为 **yuris-kernel v0.6.0**，重建 tag 移至新提交 `df9d702a`：收紧移动端 limits，GLES 文本改用像素探针兜底，Android 自动 GPU 后端改回 **GLES 优先**。
+- `source-lock` 同步新 commit 与重推资产的 sha256 / 大小。
+- 宿主 versionCode 升至 15。
+- 协议键未变；主 App 无需更新。
+
 ## [0.2.1] - 2026-12-12
 
 ### Changed
