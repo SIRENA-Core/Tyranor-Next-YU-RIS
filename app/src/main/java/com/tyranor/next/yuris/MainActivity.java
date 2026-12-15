@@ -106,6 +106,8 @@ public final class MainActivity extends Activity
     static final String EXTRA_COMPAT_MODE = "compat_mode";
     /** 强制字体:所选字体覆盖存档/脚本字体选择(内核 font_lock,默认 true)。 */
     static final String EXTRA_FONT_LOCK = "font_lock";
+    /** 未传入字体时使用宿主内置字体(默认 true)。 */
+    static final String EXTRA_USE_BUNDLED_FONT = "use_bundled_font";
     /** 高级诊断:VM opcode 逐条耗时归因。 */
     static final String EXTRA_VM_PROFILE = "vm_profile";
     /** 高级诊断:资产装载/预取计时。 */
@@ -719,6 +721,14 @@ public final class MainActivity extends Activity
                 fontPath = privateFont;
             } else {
                 Log.w(TAG, "font: import failed, fall back to source " + fontPath);
+            }
+        } else if (getIntent().getBooleanExtra(EXTRA_USE_BUNDLED_FONT, true)) {
+            String bundled = FontStore.bundledFont(this);
+            if (bundled != null) {
+                fontPath = bundled;
+                Log.i(TAG, "font: bundled " + bundled);
+            } else {
+                Log.w(TAG, "font: bundled unavailable");
             }
         }
         String fontFamily = getIntent().getStringExtra(EXTRA_FONT_FAMILY);

@@ -29,6 +29,8 @@ Tyranor-Next 的 **YU-RIS（ユーリス）** 外置宿主 APK。独立安装，
 
 完整字段、设置键与主 App 侧接入清单见 [`docs/integration-contract.md`](docs/integration-contract.md)。
 
+宿主内置默认字体 **霞鹜文楷等宽 Lite Regular**（`assets/fonts/LXGWWenKaiMonoLite-Regular.ttf`，SIL OFL 1.1，许可证见同目录 `OFL.txt`）；仅在主 App 未传 `font_file` 且 `use_bundled_font`（默认 `true`）开启时使用，用户字体优先。
+
 ## 支持的引擎范围
 
 范围以 yuris-kernel 的可观测行为为准，本仓库不另立兼容口径。

@@ -62,6 +62,7 @@ Tyranor-Next 选择保存位置
 | `font_file` | String，宿主可读的共享存储字体绝对路径 | 空 | 由 `FontStore` 复制进宿主私有目录后传给内核 `font_file`；空 = 不指定 |
 | `compat_mode` | `auto` / `strict` / `loose` | `auto` | 内核 `compat_mode` |
 | `font_lock` | bool | `true` | 内核 `font_lock`（所选字体覆盖存档/脚本字体） |
+| `use_bundled_font` | bool | `true` | 宿主侧：`font_file` 为空且为 `true` 时使用内置字体（霞鹜文楷等宽 Lite Regular，从 assets 解到宿主私有目录）；`false` 时不下发字体 |
 | `translate` | String，`translate.json` 的绝对路径（旧版兼容） | 空 | 内核 `translate`；当前主 App 不再下发 |
 | `show_fps` | bool | `true` | 宿主浮层 |
 | `show_version` | bool | `true` | 宿主浮层 |

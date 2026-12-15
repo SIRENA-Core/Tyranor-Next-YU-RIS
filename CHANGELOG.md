@@ -2,6 +2,14 @@
 
 格式参照 Keep a Changelog；版本号与发布标签 `yuris-host-<version>` 对应。
 
+## [0.2.3] - 2026-12-15
+
+### Added
+
+- 宿主内置默认字体 **霞鹜文楷等宽 Lite Regular**（SIL OFL 1.1，`assets/fonts/` 随包附 `OFL.txt`）：主 App 未传入 `font_file` 且 `use_bundled_font`（默认 `true`）开启时，解到宿主私有目录后交给内核。
+- 新增 `use_bundled_font` 协议开关（默认开）；用户传入字体始终优先。
+- 宿主 versionCode 升至 16。
+
 ## [0.2.2] - 2026-12-13
 
 ### Changed

@@ -23,6 +23,11 @@ object FontStore {
     /** 副本文件名的可读名长度上限（码点），为哈希后缀留出字节余量。 */
     private const val MAX_BASE_CODE_POINTS = 60
 
+    /** 内置默认字体（霞鹜文楷等宽 Lite Regular，SIL OFL 1.1）；与 assets/fonts/OFL.txt 同包分发。 */
+    private const val BUNDLED_ASSET = "fonts/LXGWWenKaiMonoLite-Regular.ttf"
+    private const val BUNDLED_FILE = "LXGWWenKaiMonoLite-Regular.ttf"
+    private const val BUNDLED_SHA256 = "fcdac2729fab750009af0046b23c5bb6f3a351658adb76ef6f28fdf57037d1c2"
+
     /**
      * 源字体文件 → 私有副本绝对路径；源不是字体或复制失败返回 null（调用方回落源路径）。
      */
@@ -107,6 +112,69 @@ object FontStore {
             return dst.absolutePath
         } catch (error: Exception) {
             Log.w(TAG, "font-import: exception source=$sourcePath", error)
+            return null
+        } finally {
+            tmp.delete()
+        }
+    }
+
+    /**
+     * 宿主内置默认字体：把 assets 里的字体解到私有 `files/fonts/`，返回绝对路径。
+     * 与用户传入的字体分开存放；已存在且哈希一致时直接复用，失败返回 null。
+     */
+    @JvmStatic
+    fun bundledFont(context: Context): String? {
+        val dir = File(context.filesDir, "fonts")
+        if (!dir.isDirectory && !dir.mkdirs()) {
+            Log.w(TAG, "font-bundled: cannot create ${dir.absolutePath}")
+            return null
+        }
+        val dst = File(dir, BUNDLED_FILE)
+        if (dst.isFile && sha256Of(dst) == BUNDLED_SHA256) {
+            return dst.absolutePath
+        }
+        val tmp = try {
+            File.createTempFile("bundled-", ".tmp", dir)
+        } catch (error: Exception) {
+            Log.w(TAG, "font-bundled: cannot create temp file in ${dir.absolutePath}", error)
+            return null
+        }
+        try {
+            val digest = MessageDigest.getInstance("SHA-256")
+            var head = ByteArray(0)
+            var total = 0L
+            var valid = true
+            context.assets.open(BUNDLED_ASSET).use { input ->
+                FileOutputStream(tmp).use { out ->
+                    val buf = ByteArray(64 * 1024)
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        total += n
+                        if (total > MAX_FONT_BYTES) {
+                            valid = false
+                            break
+                        }
+                        if (head.size < 4) {
+                            head += buf.copyOfRange(0, minOf(n, 4 - head.size))
+                        }
+                        digest.update(buf, 0, n)
+                        out.write(buf, 0, n)
+                    }
+                }
+            }
+            val ext = fontExtension(head)
+            val sha = digest.digest().joinToString("") { "%02x".format(it) }
+            if (!valid || ext != ".ttf" || sha != BUNDLED_SHA256) {
+                Log.w(TAG, "font-bundled: rejected asset ext=$ext size=$total sha=$sha")
+                return null
+            }
+            if (dst.exists()) dst.delete()
+            if (!tmp.renameTo(dst)) tmp.copyTo(dst, overwrite = true)
+            Log.i(TAG, "font-bundled: ready path=${dst.absolutePath} size=$total")
+            return dst.absolutePath
+        } catch (error: Exception) {
+            Log.w(TAG, "font-bundled: failed to extract", error)
             return null
         } finally {
             tmp.delete()

@@ -169,6 +169,7 @@ class YurisLaunchActivity : Activity() {
                 putExtra(MainActivity.EXTRA_PATCH, settings.patch)
                 putExtra(MainActivity.EXTRA_COMPAT_MODE, settings.compatMode)
                 putExtra(MainActivity.EXTRA_FONT_LOCK, settings.fontLock)
+                putExtra(MainActivity.EXTRA_USE_BUNDLED_FONT, settings.useBundledFont)
                 putExtra(MainActivity.EXTRA_BILINEAR_SCALE, settings.bilinearScale)
                 putExtra(MainActivity.EXTRA_FONT_FALLBACK, settings.fontFallback)
                 putExtra(MainActivity.EXTRA_DEBUG_LOG, settings.debugLog)
