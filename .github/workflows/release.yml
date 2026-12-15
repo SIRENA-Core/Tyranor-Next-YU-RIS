@@ -5,8 +5,8 @@ name: Release YU-RIS host APK
 #   1. 版本从 gradle/libs.versions.toml 读取，标签必须等于 yuris-host-<versionName>；
 #   2. 按 engine/source-lock.json 下载并校验 yuris-kernel 的 android-so.zip；
 #   3. 用正式签名打包 release APK；
-#   4. 校验包名、无桌面入口、两 ABI 的 libyu_host_android.so、非 debug 签名；
-#   5. 以固定资产名 Tyranor-Next-YU-RIS.apk 发布 latest Release。
+#   4. 校验包名、无桌面入口、两 ABI 的 libyu_host_android.so、非 debug 签名、内置字体与 OFL 许可；
+#   5. 以固定资产名 Tyranor-Next-YU-RIS.apk 发布 latest Release，并随附内置字体的 OFL 许可文件。
 #
 # 需要的仓库 secrets：
 #   YURIS_KEYSTORE_BASE64 / YURIS_KEYSTORE_PASSWORD / YURIS_KEY_ALIAS / YURIS_KEY_PASSWORD
@@ -146,9 +146,13 @@ jobs:
           fi
           unzip -l "$APK" | grep -q 'lib/arm64-v8a/libyu_host_android.so'
           unzip -l "$APK" | grep -q 'lib/x86_64/libyu_host_android.so'
+          unzip -l "$APK" | grep -q 'assets/fonts/LXGWWenKaiMonoLite-Regular.ttf'
+          unzip -l "$APK" | grep -q 'assets/fonts/OFL.txt'
+          unzip -p "$APK" assets/fonts/OFL.txt | grep -q 'SIL OPEN FONT LICENSE'
           mkdir -p dist
           cp "$APK" dist/Tyranor-Next-YU-RIS.apk
-          sha256sum dist/Tyranor-Next-YU-RIS.apk
+          cp app/src/main/assets/fonts/OFL.txt dist/LXGWWenKaiMonoLite-OFL.txt
+          sha256sum dist/Tyranor-Next-YU-RIS.apk dist/LXGWWenKaiMonoLite-OFL.txt
 
       - name: Upload dry-run APK
         if: ${{ inputs.dry_run == true }}
@@ -169,14 +173,14 @@ jobs:
         run: |
           set -euo pipefail
           TAG="${{ steps.meta.outputs.tag }}"
-          NOTES="YU-RIS host APK ${VERSION_NAME} (versionCode ${VERSION_CODE}), commit ${GITHUB_SHA}. Kernel yuris-kernel ${KERNEL_RELEASE} (${KERNEL_COMMIT})."
+          NOTES="YU-RIS host APK ${VERSION_NAME} (versionCode ${VERSION_CODE}), commit ${GITHUB_SHA}. Kernel yuris-kernel ${KERNEL_RELEASE} (${KERNEL_COMMIT}). Bundled font: LXGW WenKai Mono Lite Regular (SIL OFL 1.1), license attached as LXGWWenKaiMonoLite-OFL.txt."
           if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
-            gh release create "$TAG" dist/Tyranor-Next-YU-RIS.apk \
+            gh release create "$TAG" dist/Tyranor-Next-YU-RIS.apk dist/LXGWWenKaiMonoLite-OFL.txt \
               --title "Tyranor Next YU-RIS ${VERSION_NAME}" \
               --notes "$NOTES" \
               --latest
           else
-            gh release create "$TAG" dist/Tyranor-Next-YU-RIS.apk \
+            gh release create "$TAG" dist/Tyranor-Next-YU-RIS.apk dist/LXGWWenKaiMonoLite-OFL.txt \
               --target "${GITHUB_SHA}" \
               --title "Tyranor Next YU-RIS ${VERSION_NAME}" \
               --notes "$NOTES" \

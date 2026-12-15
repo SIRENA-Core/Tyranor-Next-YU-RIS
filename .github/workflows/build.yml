@@ -37,6 +37,14 @@ jobs:
       - name: Assemble debug
         run: ./gradlew :app:assembleDebug --no-daemon --console=plain
 
+      - name: Verify bundled font and license
+        run: |
+          set -euo pipefail
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          unzip -l "$APK" | grep -q 'assets/fonts/LXGWWenKaiMonoLite-Regular.ttf'
+          unzip -l "$APK" | grep -q 'assets/fonts/OFL.txt'
+          unzip -p "$APK" assets/fonts/OFL.txt | grep -q 'SIL OPEN FONT LICENSE'
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:

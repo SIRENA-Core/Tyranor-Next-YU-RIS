@@ -26,6 +26,12 @@
 
 `app/src/main/res/drawable-nodpi/ic_launcher_full.png`、`ic_launcher_foreground.png`、`ic_launcher_monochrome.png` 与 `mipmap-*` 下的各密度图标由 Tyranor-Next 的 YU-RIS 引擎卡图 `ic_engine_card_yuris.png` 生成，仅用于标识所运行的引擎。
 
+## 内置字体
+
+| 组件 | 来源 | 许可 |
+| --- | --- | --- |
+| `LXGWWenKaiMonoLite-Regular.ttf` | [LXGW WenKai Lite](https://github.com/lxgw/LxgwWenKai-Lite) `v1.530`，原样未修改（13,977,916 B，SHA-256 `fcdac2729fab750009af0046b23c5bb6f3a351658adb76ef6f28fdf57037d1c2`） | [SIL Open Font License 1.1](app/src/main/assets/fonts/OFL.txt)；可随软件分发，保留字体名 |
+
 ## 游戏数据
 
 本仓库不包含任何游戏文件、存档或汉化补丁；运行时只读取用户指定的游戏目录。
