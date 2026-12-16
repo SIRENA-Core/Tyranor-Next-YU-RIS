@@ -2,6 +2,15 @@
 
 格式参照 Keep a Changelog；版本号与发布标签 `yuris-host-<version>` 对应。
 
+## [0.2.4] - 2026-12-16
+
+### Changed
+
+- 内核升级到 **yuris-kernel v0.6.1**（最终提交 `6771bf4`）：接入 E-mote 运行时与音频低延迟优化，Android 宿主 so 恢复自带全部依赖；Serica 静态链入 `libyu_host_android.so`，不再需要单独打包 `libserica.so`。
+- 同步 v0.6.1 壳交互：新增右上角悬浮控制条（边缘滑出、自动收起、系统手势排除）与局内 INFO 开关；左下角版本角标沿用 `YU-RIS <模块版本>` / `engine <YU-RIS 版本>` 英文两行文案并降低透明度。
+- `source-lock` 同步重推资产的 commit、sha256 与大小；取库脚本会清理旧版遗留的 `libserica.so` 并校验依赖。
+- 宿主 versionCode 升至 17。
+
 ## [0.2.3] - 2026-12-15
 
 ### Added

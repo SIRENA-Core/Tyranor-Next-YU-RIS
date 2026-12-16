@@ -3,7 +3,7 @@
   "engineName": "YU-RIS",
   "repository": "https://github.com/NotFaceGUI/yuris-kernel",
   "release": "v0.6.1",
-  "commit": "084b75e80f78415c03800f0386398575a6174880",
+  "commit": "6771bf437a4bd55372ecab85c0797e48ab3dc5c8",
   "commitDate": "2026-12-16",
   "license": "GPL-3.0-or-later",
   "artifact": {
@@ -13,8 +13,8 @@
       "x86_64"
     ],
     "releaseAsset": "yuris-kernel-v0.6.1-android-so.zip",
-    "releaseAssetSha256": "1d86894375b7beb82f63aed07bcd9fc8ad9ddc6a32196a62b6bed978893c3afe",
-    "releaseAssetSize": 27889083
+    "releaseAssetSha256": "4cd8a8c529a4610105bd9cddabab6cde58b37fbd57e967147b3cd8581aa62eb0",
+    "releaseAssetSize": 27523115
   },
   "notes": [
     "宿主只通过 JNI 契约消费该 so，不包含引擎源码。",

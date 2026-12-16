@@ -17,14 +17,14 @@ sdk.dir=E:/Software/Android
 
 ## 2. 取引擎 so
 
-宿主不重新编译 Rust；`libyu_host_android.so` 与 `libc++_shared.so` 来自 yuris-kernel。
+宿主不重新编译 Rust；`libyu_host_android.so` 与 `libc++_shared.so` 来自 yuris-kernel（v0.6.1 起 Serica 静态链入宿主 so，不再单独分发 `libserica.so`）。
 
 ```bash
 # 本地内核检出（已执行过 tools/android/build.sh）
 tools/fetch-engine.sh ../yuris-kernel
 
 # 或从内核 Release 下载（会按 source-lock.json 校验 SHA-256）
-tools/fetch-engine.sh --release v0.6.0
+tools/fetch-engine.sh --release v0.6.1
 ```
 
 产物落到：

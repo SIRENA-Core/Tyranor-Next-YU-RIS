@@ -7,7 +7,8 @@
 #   tools/fetch-engine.sh --release latest         # 最新 Release
 #
 # 产物落到 app/src/main/jniLibs/<abi>/{libyu_host_android.so,libc++_shared.so}；
-# .so 已在 .gitignore 中，不随宿主仓库提交。
+# .so 已在 .gitignore 中，不随宿主仓库提交。v0.6.1 起 Serica 静态链入宿主 so，
+# 旧产物中的 libserica.so 会在取库时清理。
 
 set -euo pipefail
 
@@ -32,21 +33,34 @@ sha256_of() {
 }
 
 copy_abi() {
-    local src_dir="$1" abi="$2" so cxx
+    local src_dir="$1" abi="$2" so cxx serica
     so="$(find "$src_dir" -type f -path "*/$abi/libyu_host_android.so" -print -quit)"
     cxx="$(find "$src_dir" -type f -path "*/$abi/libc++_shared.so" -print -quit)"
+    serica="$(find "$src_dir" -type f -path "*/$abi/libserica.so" -print -quit)"
     if [[ -z "$so" ]]; then
         echo "错误：$src_dir 下找不到 $abi/libyu_host_android.so" >&2
         return 1
     fi
     mkdir -p "$TARGET/$abi"
     cp -f "$so" "$TARGET/$abi/libyu_host_android.so"
+    if [[ -n "$serica" ]]; then
+        cp -f "$serica" "$TARGET/$abi/libserica.so"
+    else
+        rm -f "$TARGET/$abi/libserica.so"
+        if grep -aq 'libserica\.so' "$TARGET/$abi/libyu_host_android.so"; then
+            echo "错误：$abi/libyu_host_android.so 依赖 libserica.so，但 $src_dir 中找不到该库" >&2
+            return 1
+        fi
+    fi
     if [[ -n "$cxx" ]]; then
         cp -f "$cxx" "$TARGET/$abi/libc++_shared.so"
     else
         echo "提示：未找到 $abi/libc++_shared.so（由系统或内核依赖提供时可不带）"
     fi
     echo "  $abi/libyu_host_android.so  sha256=$(sha256_of "$TARGET/$abi/libyu_host_android.so")"
+    if [[ -n "$serica" ]]; then
+        echo "  $abi/libserica.so  sha256=$(sha256_of "$TARGET/$abi/libserica.so")"
+    fi
 }
 
 fetch_local() {
