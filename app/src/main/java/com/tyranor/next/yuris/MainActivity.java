@@ -522,6 +522,7 @@ public final class MainActivity extends Activity
         versionBadgeView = new TextView(this);
         versionBadgeView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12f);
         versionBadgeView.setShadowLayer(3f, 1f, 1f, Color.BLACK);
+        versionBadgeView.setAlpha(0.6f);
         versionBadgeView.setVisibility(View.GONE);
         FrameLayout.LayoutParams badgeParams = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -1650,8 +1651,8 @@ public final class MainActivity extends Activity
             } catch (Exception ignored) {
             }
             versionBadgeView.setText(hostVersion.isEmpty()
-                    ? "引擎版本 YU-RIS " + yurisVersion
-                    : "引擎版本 YU-RIS " + yurisVersion + "\n模块版本 " + hostVersion);
+                    ? "YU-RIS " + yurisVersion
+                    : "YU-RIS " + hostVersion + "\nengine " + yurisVersion);
             versionBadgeView.setTextColor(color);
             applyVersionBadgeVisibility();
         });
