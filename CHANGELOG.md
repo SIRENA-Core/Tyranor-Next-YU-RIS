@@ -2,6 +2,15 @@
 
 格式参照 Keep a Changelog；版本号与发布标签 `yuris-host-<version>` 对应。
 
+## [0.2.5] - 2026-12-17
+
+### Changed
+
+- 内核升级到 **yuris-kernel v0.6.2**（commit `28eb8a3`）：修复 5xx 商业族存档缩略图块布局统一为 V555、历史屏幕复制的存档缩略图改用命令时刻冻结快照；修正 5xx 立绘 COPY2 源矩形与透明遮罩 ONMOUSE 命中。
+- `source-lock` 同步 v0.6.2 的 commit 与 so 资产 sha256 / 大小。
+- 宿主 versionCode 升至 18。
+- 协议键未变；主 App 无需更新。
+
 ## [0.2.4] - 2026-12-16
 
 ### Changed
